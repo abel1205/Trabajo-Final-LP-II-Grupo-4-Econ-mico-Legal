@@ -55,6 +55,41 @@ seccion = st.radio(
 if seccion == "Gestionar · Gasto":
     st.header("Ejecución presupuestaria")
     st.markdown(f"Fuente de referencia [MEF · Gasto Diario]({MEF}). Montos en soles.")
+    with st.expander("Comparativo presupuestario histórico"):
+        historico = pd.read_csv(
+            DATOS / "Asignacion-FEN-Comparativo-MEF.csv"
+        )
+
+        st.caption(
+            "Información histórica del MEF. Los registros tienen "
+            "distintos alcances presupuestarios y no deben sumarse."
+        )
+
+        columnas_montos = [
+            "PIA_S/", "PIM_S/", "asignacion_reportada_S/",
+            "marco_autorizado_S/", "monto_proyecto_S/",
+            "devengado_S/"
+        ]
+
+        tabla = historico.copy()
+
+        for columna in columnas_montos:
+            tabla[columna] = tabla[columna].div(1_000_000).round(2)
+
+        st.caption("Montos expresados en millones de soles.")
+
+        st.dataframe(
+            tabla.sort_values("anio"),
+            hide_index=True,
+            width="stretch"
+        )
+
+        st.download_button(
+            "Descargar comparativo histórico",
+            csv_descarga(historico),
+            "comparativo-historico-fen.csv",
+            "text/csv"
+        )
     filtro_ano, filtro_funcion, filtro_nivel = st.columns([1, 2, 2])
     ano = filtro_ano.selectbox("Año fiscal", [2026, 2025])
     datos = presupuesto(ano)
