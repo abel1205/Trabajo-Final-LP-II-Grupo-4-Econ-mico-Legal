@@ -1,11 +1,11 @@
 from pathlib import Path
-
-
+import subprocess
+from tempfile import TemporaryDirectory
 import pandas as pd
 import plotly.express as px
 import requests
 import streamlit as st
-
+import sys
 from fuentes import (
     DEPARTAMENTOS, INDECI, MEF, PUNTOS, SENAMHI,
     cargar_danos, cargar_mef, cargar_metas, pronostico, reportes_indeci, resumir,
@@ -55,6 +55,55 @@ seccion = st.radio(
 if seccion == "Gestionar · Gasto":
     st.header("Ejecución presupuestaria")
     st.markdown(f"Fuente de referencia [MEF · Gasto Diario]({MEF}). Montos en soles.")
+    
+    if st.button("Actualizar datos del MEF"):
+        with st.spinner("Consultando las fuentes del MEF..."):
+            try:
+                with TemporaryDirectory(dir=BASE) as temporal:
+                    destino = Path(temporal)
+
+                    resultado = subprocess.run(
+                        [
+                            sys.executable,
+                            str(BASE / "scripts" / "extracción.py"),
+                            "--output-dir", str(destino)
+                        ],
+                        cwd=BASE,
+                        capture_output=True,
+                        text=True,
+                        timeout=300
+                    )
+
+                    if resultado.returncode != 0:
+                        raise ValueError(resultado.stderr[-1500:])
+
+                    archivos = [
+                        "2015-Gasto-Fenomeno-Nino.csv",
+                        "2016-Gasto-Fenomeno-Nino.csv",
+                        "2017-Asignacion-FEN-MEF.csv",
+                        "2025-Gasto-Emergencias-FEN.csv",
+                        "2026-Gasto-Emergencias-FEN.csv",
+                        "Asignacion-FEN-Comparativo-MEF.csv",
+                        "Asignacion-FEN-MEF-metadata.json"
+                    ]
+
+                    for nombre in archivos:
+                        if not (destino / nombre).is_file():
+                            raise ValueError(f"Falta el archivo {nombre}")
+
+                    if cargar_mef(destino / archivos[4]).empty:
+                        raise ValueError("El MEF no devolvió datos de 2026.")
+
+                    cargar_mef(destino / archivos[3])
+
+                    for nombre in archivos:
+                        (destino / nombre).replace(DATOS / nombre)
+
+                presupuesto.clear()
+                st.success("Datos del MEF actualizados correctamente.")
+
+            except Exception as error:
+                st.error(f"No se pudo actualizar: {error}")
     with st.expander("Comparativo presupuestario histórico"):
         historico = pd.read_csv(
             DATOS / "Asignacion-FEN-Comparativo-MEF.csv"
