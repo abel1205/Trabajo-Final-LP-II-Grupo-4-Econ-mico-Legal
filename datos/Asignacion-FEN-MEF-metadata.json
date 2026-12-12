@@ -1,0 +1,57 @@
+{
+  "source": "Portal de Datos Abiertos del MEF y publicaciones oficiales MEF",
+  "catalog_api": "https://datosabiertos.mef.gob.pe/Rest/PortalWebDatasetDetalle/v1.0/getDatasetDetalle",
+  "datastore_api": "https://api.datosabiertos.mef.gob.pe/DatosAbiertos/v1/datastore_search",
+  "requested_years": [
+    2015,
+    2016,
+    2017,
+    2025,
+    2026,
+    2027
+  ],
+  "resources": [
+    {
+      "year": 2015,
+      "resource_id": "91aa8591-97b4-4195-a488-0e87c4edaf4f",
+      "name": "2015-Gasto-Fenomeno-Nino.csv",
+      "source_url": "https://fs.datosabiertos.mef.gob.pe/datastorefiles/2015-Gasto-Fenomeno-Nino.csv",
+      "retrieval_method": "CSV focalizado enlazado por catálogo MEF",
+      "datastore_status": "datastore_search respondió sin filas",
+      "rows": 10647
+    },
+    {
+      "year": 2016,
+      "resource_id": "467e4348-3802-4561-978c-2dfd8eb1b692",
+      "name": "2016-Gasto-Fenomeno-Nino.csv",
+      "source_url": "https://fs.datosabiertos.mef.gob.pe/datastorefiles/2016-Gasto-Fenomeno-Nino.csv",
+      "retrieval_method": "CSV focalizado enlazado por catálogo MEF",
+      "datastore_status": "datastore_search respondió sin filas",
+      "rows": 1319
+    },
+    {
+      "year": 2025,
+      "resource_id": "63f71b20-4d8b-4310-90ae-af4f49cf33b6",
+      "name": "2025-Gasto-Emergencias-FEN.csv",
+      "source_url": "https://fs.datosabiertos.mef.gob.pe/datastorefiles/2025-Gasto-Emergencias-FEN.csv",
+      "retrieval_method": "CSV focalizado enlazado por catálogo MEF",
+      "datastore_status": "datastore_search respondió sin filas",
+      "rows": 0
+    },
+    {
+      "year": 2026,
+      "resource_id": "47500b94-180b-4f97-ab68-0ee813681d41",
+      "name": "2026-Gasto-Emergencias-FEN.csv",
+      "source_url": "https://fs.datosabiertos.mef.gob.pe/datastorefiles/2026-Gasto-Emergencias-FEN.csv",
+      "retrieval_method": "API datastore_search",
+      "datastore_status": "datastore_search devolvió filas",
+      "rows": 684
+    }
+  ],
+  "notes": [
+    "El catálogo FEN incluye sólo recursos focalizados, no presupuestos públicos completos.",
+    "Para 2015/2016 el datastore puede estar vacío; se usa el CSV FEN enlazado por el propio catálogo.",
+    "El catálogo temático FEN publica recursos hasta 2026; no hay un CSV de ejecución 2027 todavía.",
+    "Las cifras de 2017 y el monto 2027 proceden de documentos oficiales, con su alcance descrito en el comparativo."
+  ]
+}
