@@ -74,8 +74,19 @@ if seccion == "Gestionar · Gasto":
         st.stop()
 
     total = resumir(datos.assign(Selección="Total"), "Selección").iloc[0]
-    for contenedor, etiqueta in zip(st.columns(5), ["Marco", "Certificado", "Comprometido", "Devengado", "Saldo"]):
+    fila1 = st.columns(3)
+    fila2 = st.columns(2)
+
+    for contenedor, etiqueta in zip(
+        fila1, ["Marco", "Certificado", "Comprometido"]
+    ):
         contenedor.metric(etiqueta, soles(total[etiqueta]))
+
+    for contenedor, etiqueta in zip(
+        fila2, ["Devengado", "Saldo"]
+    ):
+        contenedor.metric(etiqueta, soles(total[etiqueta]))
+
     avance, conversion = st.columns(2)
     avance.metric("Avance de ejecución", porcentaje(total["Avance (%)"]))
     conversion.metric(
