@@ -78,18 +78,53 @@ if seccion == "Gestionar · Gasto":
 
         st.caption("Montos expresados en millones de soles.")
 
+        
+        anos = sorted(historico["anio"].unique())
+
+        seleccion = st.multiselect(
+            "Seleccionar años del comparativo",
+            options=anos,
+            default=anos
+        )
+
+        tabla_filtrada = tabla[
+            tabla["anio"].isin(seleccion)
+        ].sort_values("anio")
+
+        nombres = {
+            "anio": "Año",
+            "medida": "Intervención presupuestaria",
+            "PIA_S/": "PIA",
+            "PIM_S/": "PIM",
+            "asignacion_reportada_S/": "Asignación",
+            "marco_autorizado_S/": "Marco autorizado",
+            "monto_proyecto_S/": "Presupuesto proyectado",
+            "devengado_S/": "Devengado",
+            "alcance": "Alcance",
+            "unidad": "Unidad original",
+            "fuente": "Fuente"
+        }
+
         st.dataframe(
-            tabla.sort_values("anio"),
+            tabla_filtrada.rename(columns=nombres),
             hide_index=True,
             width="stretch"
         )
 
+        st.caption(
+            "Los valores vacíos representan información "
+            "no disponible, no montos iguales a cero."
+        )
+
         st.download_button(
-            "Descargar comparativo histórico",
-            csv_descarga(historico),
+            "Descargar comparativo histórico filtrado",
+            csv_descarga(
+                historico[historico["anio"].isin(seleccion)]
+            ),
             "comparativo-historico-fen.csv",
             "text/csv"
         )
+
     filtro_ano, filtro_funcion, filtro_nivel = st.columns([1, 2, 2])
     ano = filtro_ano.selectbox("Año fiscal", [2026, 2025])
     datos = presupuesto(ano)
