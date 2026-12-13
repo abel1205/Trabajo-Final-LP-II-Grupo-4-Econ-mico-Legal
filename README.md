@@ -144,3 +144,16 @@ una predicción de daños atribuibles al Fenómeno del Niño.
 
 La actualización de los datos del MEF se realiza bajo demanda
 y no constituye una actualización diaria programada.
+
+## Exploración complementaria de datos MEF
+
+La vista **Explorar · Datos MEF** incorpora cuatro herramientas adicionales:
+
+- `scripts/gasto_devengado.py`: descarga gasto devengado general por año (2012–2026), con límite opcional de filas y búsqueda textual. No es un conjunto exclusivo del FEN.
+- `scripts/gasto_emergencias_fen.py`: extractor alternativo del conjunto de Emergencias FEN (2023–2026), con respaldo CSV del portal cuando corresponde.
+- `scripts/diccionario_devengado.py`: descarga el diccionario de variables del Gasto Devengado y marca términos relacionados con FEN en sus descripciones.
+- `scripts/diccionario_fen.py`: descarga el diccionario del conjunto de Emergencias FEN.
+
+Los resultados se guardan en `datos/gasto_devengado/` y `datos/diccionarios/`. Los archivos generales no se cargan con `cargar_mef()`, porque tienen una estructura distinta a los CSV temáticos que alimentan los indicadores principales. No se deben sumar los registros del conjunto general y los del FEN sin una regla de identificación que evite duplicidades.
+
+Desde la vista nueva puedes ejecutar cada extracción y descargar el CSV. La consulta depende de la disponibilidad de la API o del portal del MEF y requiere conexión a Internet.
