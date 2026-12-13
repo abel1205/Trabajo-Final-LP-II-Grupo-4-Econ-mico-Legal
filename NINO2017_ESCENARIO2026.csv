@@ -1,0 +1,79 @@
+﻿fecha,ubigeo_departamento,id_evento,indicador,unidad,valor,fuente
+2017-07-04,02,NINO_COSTERO_2017,Damnificados,personas,34313,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,02,NINO_COSTERO_2017,Afectados,personas,116848,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,02,NINO_COSTERO_2017,Cultivos afectados,ha,8178,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,02,NINO_COSTERO_2017,Cultivos perdidos,ha,2110,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,04,NINO_COSTERO_2017,Damnificados,personas,2110,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,04,NINO_COSTERO_2017,Afectados,personas,48914,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,04,NINO_COSTERO_2017,Cultivos afectados,ha,6657,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,04,NINO_COSTERO_2017,Cultivos perdidos,ha,605,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,05,NINO_COSTERO_2017,Damnificados,personas,1264,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,05,NINO_COSTERO_2017,Afectados,personas,6890,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,05,NINO_COSTERO_2017,Cultivos afectados,ha,2990,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,05,NINO_COSTERO_2017,Cultivos perdidos,ha,1579,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,06,NINO_COSTERO_2017,Damnificados,personas,1655,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,06,NINO_COSTERO_2017,Afectados,personas,11468,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,06,NINO_COSTERO_2017,Cultivos afectados,ha,2950,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,06,NINO_COSTERO_2017,Cultivos perdidos,ha,1290,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,09,NINO_COSTERO_2017,Damnificados,personas,6227,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,09,NINO_COSTERO_2017,Afectados,personas,30770,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,09,NINO_COSTERO_2017,Cultivos afectados,ha,8573,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,09,NINO_COSTERO_2017,Cultivos perdidos,ha,611,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,11,NINO_COSTERO_2017,Damnificados,personas,4611,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,11,NINO_COSTERO_2017,Afectados,personas,106703,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,11,NINO_COSTERO_2017,Cultivos afectados,ha,2942,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,11,NINO_COSTERO_2017,Cultivos perdidos,ha,3660,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,12,NINO_COSTERO_2017,Damnificados,personas,1153,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,12,NINO_COSTERO_2017,Afectados,personas,897,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,12,NINO_COSTERO_2017,Cultivos afectados,ha,63,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,12,NINO_COSTERO_2017,Cultivos perdidos,ha,45,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,13,NINO_COSTERO_2017,Damnificados,personas,79623,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,13,NINO_COSTERO_2017,Afectados,personas,386521,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,13,NINO_COSTERO_2017,Cultivos afectados,ha,16954,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,13,NINO_COSTERO_2017,Cultivos perdidos,ha,11557,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,14,NINO_COSTERO_2017,Damnificados,personas,44619,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,14,NINO_COSTERO_2017,Afectados,personas,138336,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,14,NINO_COSTERO_2017,Cultivos afectados,ha,4009,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,14,NINO_COSTERO_2017,Cultivos perdidos,ha,2464,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,15,NINO_COSTERO_2017,Damnificados,personas,18775,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,15,NINO_COSTERO_2017,Afectados,personas,40176,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,15,NINO_COSTERO_2017,Cultivos afectados,ha,10108,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,15,NINO_COSTERO_2017,Cultivos perdidos,ha,2318,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,16,NINO_COSTERO_2017,Damnificados,personas,67,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,16,NINO_COSTERO_2017,Afectados,personas,117506,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,16,NINO_COSTERO_2017,Cultivos afectados,ha,2300,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,16,NINO_COSTERO_2017,Cultivos perdidos,ha,1065,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,20,NINO_COSTERO_2017,Damnificados,personas,89709,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,20,NINO_COSTERO_2017,Afectados,personas,375265,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,20,NINO_COSTERO_2017,Cultivos afectados,ha,15342,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,20,NINO_COSTERO_2017,Cultivos perdidos,ha,8733,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,24,NINO_COSTERO_2017,Damnificados,personas,1327,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,24,NINO_COSTERO_2017,Afectados,personas,73757,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,24,NINO_COSTERO_2017,Cultivos afectados,ha,10842,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2017-07-04,24,NINO_COSTERO_2017,Cultivos perdidos,ha,3668,https://portal.indeci.gob.pe/wp-content/uploads/2019/01/201802271714541.pdf
+2026-06-30,02,ESCENARIO_DEMOGRAFICO_2026,Damnificados,personas,36371,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,02,ESCENARIO_DEMOGRAFICO_2026,Afectados,personas,123857,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,04,ESCENARIO_DEMOGRAFICO_2026,Damnificados,personas,2511,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,04,ESCENARIO_DEMOGRAFICO_2026,Afectados,personas,58211,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,05,ESCENARIO_DEMOGRAFICO_2026,Damnificados,personas,1293,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,05,ESCENARIO_DEMOGRAFICO_2026,Afectados,personas,7049,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,06,ESCENARIO_DEMOGRAFICO_2026,Damnificados,personas,1669,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,06,ESCENARIO_DEMOGRAFICO_2026,Afectados,personas,11566,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,09,ESCENARIO_DEMOGRAFICO_2026,Damnificados,personas,5224,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,09,ESCENARIO_DEMOGRAFICO_2026,Afectados,personas,25816,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,11,ESCENARIO_DEMOGRAFICO_2026,Damnificados,personas,5686,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,11,ESCENARIO_DEMOGRAFICO_2026,Afectados,personas,131587,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,12,ESCENARIO_DEMOGRAFICO_2026,Damnificados,personas,1211,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,12,ESCENARIO_DEMOGRAFICO_2026,Afectados,personas,942,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,13,ESCENARIO_DEMOGRAFICO_2026,Damnificados,personas,91617,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,13,ESCENARIO_DEMOGRAFICO_2026,Afectados,personas,444745,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,14,ESCENARIO_DEMOGRAFICO_2026,Damnificados,personas,49456,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,14,ESCENARIO_DEMOGRAFICO_2026,Afectados,personas,153332,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,15,ESCENARIO_DEMOGRAFICO_2026,Damnificados,personas,21946,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,15,ESCENARIO_DEMOGRAFICO_2026,Afectados,personas,46962,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,16,ESCENARIO_DEMOGRAFICO_2026,Damnificados,personas,73,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,16,ESCENARIO_DEMOGRAFICO_2026,Afectados,personas,127585,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,20,ESCENARIO_DEMOGRAFICO_2026,Damnificados,personas,101827,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,20,ESCENARIO_DEMOGRAFICO_2026,Afectados,personas,425955,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,24,ESCENARIO_DEMOGRAFICO_2026,Damnificados,personas,1540,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf
+2026-06-30,24,ESCENARIO_DEMOGRAFICO_2026,Afectados,personas,85577,https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1723/libro.pdf

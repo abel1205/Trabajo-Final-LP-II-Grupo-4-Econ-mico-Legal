@@ -1,4 +1,6 @@
 dash>=2.17,<4
-pandas>=2.2,<4
+streamlit>=1.58,<2
+pandas>=2.2,<3
 requests>=2.32,<3
-plotly>=5.24,<7
+plotly>=6,<7
+beautifulsoup4>=4.12,<5
