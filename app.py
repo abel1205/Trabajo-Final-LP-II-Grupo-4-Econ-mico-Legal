@@ -48,7 +48,7 @@ if proyecto.exists():
     st.sidebar.download_button("Descargar proyecto para VS Code", proyecto.read_bytes(), proyecto.name, "application/zip")
 
 seccion = st.radio(
-    "Vista", ["Gestionar · Gasto", "Anticipar · Lluvias", "Cuantificar · Daños", "Efectividad", "Metodología"],
+    "Vista", ["Gestionar · Gasto", "Explorar · Datos MEF", "Anticipar · Lluvias", "Cuantificar · Daños", "Efectividad", "Metodología"],
     horizontal=True, label_visibility="collapsed",
 )
 
@@ -236,6 +236,99 @@ if seccion == "Gestionar · Gasto":
     with st.expander("Ver registros y campos originales"):
         st.dataframe(datos, hide_index=True, width="stretch")
         st.download_button("Descargar registros filtrados", csv_descarga(datos), f"registros-mef-{ano}.csv", "text/csv")
+
+elif seccion == "Explorar · Datos MEF":
+    st.header("Exploración de conjuntos de datos del MEF")
+    st.markdown(
+        "Esta sección complementa el tablero temático FEN con el conjunto general "
+        "de Gasto Devengado y con extractores/diccionarios específicos. Los archivos "
+        "se guardan en `datos/` y pueden descargarse desde aquí."
+    )
+    gasto_dir = DATOS / "gasto_devengado"
+    dic_dir = DATOS / "diccionarios"
+    gasto_dir.mkdir(parents=True, exist_ok=True)
+    dic_dir.mkdir(parents=True, exist_ok=True)
+
+    pesta_gasto, pesta_fen, pesta_dic = st.tabs([
+        "Gasto Devengado general", "Gasto de Emergencias FEN", "Diccionarios de variables"
+    ])
+
+    def ejecutar_script(nombre, argumentos, etiqueta):
+        ruta_script = BASE / "scripts" / nombre
+        comando = [sys.executable, str(ruta_script), *[str(x) for x in argumentos]]
+        try:
+            with st.spinner(etiqueta):
+                resultado = subprocess.run(
+                    comando, cwd=BASE, capture_output=True, text=True, timeout=900
+                )
+            if resultado.returncode != 0:
+                detalle = (resultado.stderr or resultado.stdout or "Error sin detalle")[-2500:]
+                st.error(detalle)
+                return False
+            if resultado.stdout.strip():
+                st.code(resultado.stdout[-3500:])
+            st.success("Extracción finalizada.")
+            return True
+        except subprocess.TimeoutExpired:
+            st.error("La consulta superó el límite de 15 minutos. Puedes reducir la cantidad de registros e intentarlo otra vez.")
+        except Exception as error:
+            st.error(f"No se pudo ejecutar el extractor: {error}")
+        return False
+
+    def mostrar_csv(ruta, titulo):
+        if ruta.is_file():
+            try:
+                tabla = pd.read_csv(ruta, encoding="utf-8-sig", low_memory=False)
+                st.subheader(titulo)
+                st.caption(f"{len(tabla):,} filas · {len(tabla.columns)} columnas · {ruta.name}")
+                st.dataframe(tabla.head(500), hide_index=True, width="stretch")
+                if len(tabla) > 500:
+                    st.caption("Se muestran las primeras 500 filas para mantener ágil el tablero.")
+                st.download_button(
+                    f"Descargar {ruta.name}", ruta.read_bytes(), ruta.name, "text/csv",
+                    key=f"descarga_{ruta.stem}"
+                )
+            except Exception as error:
+                st.warning(f"El archivo existe, pero no se pudo previsualizar: {error}")
+
+    with pesta_gasto:
+        st.write("Consulta el conjunto general de Gasto Devengado del MEF. No está focalizado exclusivamente en el FEN.")
+        c1, c2 = st.columns(2)
+        anio_dev = c1.selectbox("Año del gasto devengado", list(range(2012, 2027)), index=14)
+        limite_dev = c2.number_input("Máximo de registros (0 = todos)", min_value=0, value=5000, step=1000)
+        busqueda_dev = st.text_input("Búsqueda opcional en los registros", placeholder="Ej. LIMA")
+        archivo_dev = gasto_dir / f"Gasto_Devengado_{anio_dev}.csv"
+        if st.button("Extraer Gasto Devengado", key="extraer_devengado"):
+            args = ["--anio", anio_dev, "--max", int(limite_dev), "--salida", str(archivo_dev)]
+            if busqueda_dev.strip():
+                args += ["--q", busqueda_dev.strip()]
+            ejecutar_script("gasto_devengado.py", args, "Consultando Gasto Devengado en el MEF...")
+        mostrar_csv(archivo_dev, "Vista previa del Gasto Devengado")
+        st.info("Este conjunto contiene gasto público general. Una coincidencia textual con ‘emergencia’ o ‘Niño’ no demuestra por sí sola que el gasto corresponda al FEN. No mezcles sus totales con los del conjunto temático.")
+
+    with pesta_fen:
+        st.write("Extractor alternativo del conjunto MEF ‘Gasto de Emergencias - FEN’. El tablero principal conserva su extractor temático original.")
+        anio_fen = st.selectbox("Año del conjunto de Emergencias FEN", [2023, 2024, 2025, 2026], index=3)
+        limite_fen = st.number_input("Máximo de registros FEN (0 = todos)", min_value=0, value=5000, step=1000, key="limite_fen")
+        archivo_fen = gasto_dir / f"Gasto_Emergencias_FEN_{anio_fen}.csv"
+        if st.button("Extraer Gasto de Emergencias FEN", key="extraer_fen_alt"):
+            ejecutar_script("gasto_emergencias_fen.py", ["--anio", anio_fen, "--max", int(limite_fen), "--salida", str(archivo_fen)], "Consultando el conjunto FEN del MEF...")
+        mostrar_csv(archivo_fen, "Vista previa del conjunto FEN")
+        st.caption("Si la API no devuelve filas, el extractor intenta utilizar el CSV del portal MEF, según la disponibilidad del recurso.")
+
+    with pesta_dic:
+        st.write("Los diccionarios describen variables, tipos de dato y definiciones. Sirven para interpretar columnas; no identifican automáticamente todos los gastos atribuibles al FEN.")
+        dic_dev = dic_dir / "Gasto_Devengado_Diccionario.csv"
+        dic_fen = dic_dir / "Gasto_Emergencias_FEN_Diccionario.csv"
+        d1, d2 = st.columns(2)
+        with d1:
+            if st.button("Actualizar diccionario de Gasto Devengado", key="dic_dev"):
+                ejecutar_script("diccionario_devengado.py", ["--salida", str(dic_dev)], "Descargando el diccionario de Gasto Devengado...")
+            mostrar_csv(dic_dev, "Diccionario de Gasto Devengado")
+        with d2:
+            if st.button("Actualizar diccionario de Emergencias FEN", key="dic_fen"):
+                ejecutar_script("diccionario_fen.py", ["--salida", str(dic_fen)], "Descargando el diccionario de Emergencias FEN...")
+            mostrar_csv(dic_fen, "Diccionario de Emergencias FEN")
 
 elif seccion == "Anticipar · Lluvias":
     st.header("Precipitación prevista")
