@@ -87,3 +87,60 @@ agrupar por las demás dimensiones presupuestales.
 - [Guía MEF del Proyecto de Presupuesto 2027](https://www.mef.gob.pe/pl-guia-presupuesto-publico-2027/index.html)
 - API de catálogo: `https://datosabiertos.mef.gob.pe/Rest/PortalWebDatasetDetalle/v1.0/getDatasetDetalle`
 - API de filas: `https://api.datosabiertos.mef.gob.pe/DatosAbiertos/v1/datastore_search`
+
+## Dashboard interactivo del Fenómeno del Niño
+
+El proyecto incorpora un dashboard desarrollado con Streamlit,
+Pandas y Plotly para visualizar información presupuestaria,
+meteorológica y reportes de daños relacionados con el
+Fenómeno del Niño en el Perú.
+
+### Funcionalidades
+
+- Visualización de indicadores de ejecución presupuestaria.
+- Comparativo histórico de asignaciones presupuestarias.
+- Filtros por año, departamento y nivel de gobierno.
+- Descarga de información en formato CSV.
+- Consulta de pronósticos de lluvia mediante Open-Meteo.
+- Consulta de reportes de emergencias de INDECI.
+- Análisis de daños y efectividad de las intervenciones.
+- Actualización bajo demanda mediante el extractor del MEF.
+
+### Ejecución del dashboard
+
+Instalar las dependencias del proyecto:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Ejecutar la aplicación:
+
+```bash
+python -m streamlit run app.py
+```
+
+Acceder desde el navegador a:
+
+http://localhost:8501
+
+### Componentes del dashboard
+
+- `app.py`: interfaz, indicadores, filtros y visualizaciones.
+- `fuentes.py`: consulta y procesamiento de información.
+- `datos/`: almacenamiento de los conjuntos de datos.
+- `scripts/`: scripts de extracción de información del MEF.
+- `.streamlit/`: configuración visual de la aplicación.
+
+### Limitaciones
+
+La disponibilidad y actualización de los datos dependen
+de las fuentes oficiales consultadas. Los registros
+presupuestarios históricos poseen distintos alcances
+y no deben sumarse indiscriminadamente.
+
+Los pronósticos meteorológicos no representan por sí solos
+una predicción de daños atribuibles al Fenómeno del Niño.
+
+La actualización de los datos del MEF se realiza bajo demanda
+y no constituye una actualización diaria programada.
