@@ -553,38 +553,146 @@ elif seccion == "Cuantificar · Daños":
         st.write("Carga cifras revisadas de reportes oficiales. Usa una fila por evento, departamento, indicador y unidad.")
         st.download_button("Descargar plantilla de daños", (DATOS / "plantilla_danos.csv").read_bytes(),
                            "plantilla_danos.csv", "text/csv")
-        archivo = st.file_uploader("CSV de daños verificados", type=["csv"])
+        archivo = st.file_uploader("CSV de daños verificados", type=["csv"], key="archivo_danos")
+        
         if archivo is None:
             st.caption("Ejemplo inicial: evaluación preliminar del huaico de Manitea, Cusco. Cobertura de un solo evento.")
             archivo = DATOS / "danos_manitea.csv"
         else:
             archivo.seek(0)
+
         try:
             datos = cargar_danos(archivo)
         except (ValueError, KeyError) as error:
             st.error(str(error))
             st.stop()
+
+        # Conservar todos los registros para los gráficos comparativos
+        datos_completos = datos.copy()
+
+        # Mapa de daños de la versión main
         datos["Año"] = datos["fecha"].dt.year
-        ano_danos = st.selectbox("Año del registro de daños", sorted(datos["Año"].unique(), reverse=True))
-        datos = datos.loc[datos["Año"].eq(ano_danos)]
-        opciones = list(datos.groupby(["indicador", "unidad"]).groups)
-        indicador, unidad = st.selectbox("Indicador que colorea el mapa", opciones,
-                                         format_func=lambda o: f"{o[0]} ({o[1]})")
-        elegidos = datos.loc[datos["indicador"].eq(indicador) & datos["unidad"].eq(unidad)]
-        detalle = panel_mapa(DATOS, elegidos.groupby("Departamento")["valor"].sum(),
-                             f"{indicador} ({unidad})", cantidad, "danos", colores=ALERTA)
+        ano_danos = st.selectbox(
+            "Año del registro de daños",
+            sorted(datos["Año"].unique(), reverse=True)
+        )
+        datos_mapa = datos.loc[datos["Año"].eq(ano_danos)]
+
+        opciones = list(datos_mapa.groupby(["indicador", "unidad"]).groups)
+        if opciones:
+            indicador, unidad = st.selectbox(
+                "Indicador que colorea el mapa",
+                opciones,
+                format_func=lambda o: f"{o[0]} ({o[1]})"
+            )
+            elegidos = datos_mapa.loc[
+                datos_mapa["indicador"].eq(indicador)
+                & datos_mapa["unidad"].eq(unidad)
+            ]
+            detalle = panel_mapa(
+                DATOS,
+                elegidos.groupby("Departamento")["valor"].sum(),
+                f"{indicador} ({unidad})",
+                cantidad,
+                "danos",
+                colores=ALERTA
+            )
+            with detalle:
+                st.dataframe(
+                    datos_mapa.groupby(["indicador", "unidad"], as_index=False)["valor"].sum(),
+                    hide_index=True,
+                    width="stretch"
+                )
+
+        # Gráficos comparativos de 2017 y escenario 2026
+        datos = datos_completos.copy()
+
         if region != "Todos":
             datos = datos.loc[datos["Departamento"].eq(region)]
-        with detalle:
-            if datos.empty:
-                st.info("El archivo no contiene cifras para esta selección.")
-            else:
-                tabla = datos.groupby(["indicador", "unidad"], as_index=False)["valor"].sum()
-                st.caption("Suma de registros cargados por indicador y unidad. Una persona puede aparecer en más de un evento.")
-                st.dataframe(tabla, hide_index=True, width="stretch")
-        if not datos.empty:
-            st.dataframe(datos, column_config={"fuente": st.column_config.LinkColumn()}, hide_index=True, width="stretch")
 
+        if datos.empty:
+            st.info("El archivo no contiene cifras para esta selección.")
+        else:
+            nombres_serie = {
+                "NINO_COSTERO_2017": "Histórico 2017",
+                "ESCENARIO_DEMOGRAFICO_2026": "Escenario demográfico 2026",
+            }
+            datos["Serie"] = datos["id_evento"].map(nombres_serie).fillna(datos["id_evento"])
+
+            st.caption(
+                "El escenario demográfico 2026 conserva la tasa de afectación de 2017 "
+                "y la ajusta por la población proyectada por INEI. Es una referencia ilustrativa, "
+                "no una predicción oficial de daños. La agricultura se presenta solo como dato histórico 2017."
+            )
+
+            tab_damnificados, tab_afectados, tab_agricultura = st.tabs(
+                ["Damnificados", "Afectados", "Agricultura 2017"]
+            )
+
+            with tab_damnificados:
+                grafico_d = datos.loc[datos["indicador"].eq("Damnificados")]
+                if not grafico_d.empty:
+                    fig_d = px.bar(
+                        grafico_d, x="valor", y="Departamento", color="Serie",
+                        barmode="group", orientation="h",
+                        labels={"valor": "Personas", "Departamento": "Departamento", "Serie": "Escenario"},
+                        title="Damnificados: histórico 2017 vs escenario demográfico 2026",
+                        category_orders={"Serie": ["Histórico 2017", "Escenario demográfico 2026"]},
+                    )
+                    fig_d.update_yaxes(autorange="reversed", title=None)
+                    fig_d.update_layout(height=500, legend_title=None)
+                    st.plotly_chart(fig_d, width="stretch")
+                else:
+                    st.info("No hay registros de damnificados.")
+
+            with tab_afectados:
+                grafico_a = datos.loc[datos["indicador"].eq("Afectados")]
+                if not grafico_a.empty:
+                    fig_a = px.bar(
+                        grafico_a, x="valor", y="Departamento", color="Serie",
+                        barmode="group", orientation="h",
+                        labels={"valor": "Personas", "Departamento": "Departamento", "Serie": "Escenario"},
+                        title="Personas afectadas: histórico 2017 vs escenario demográfico 2026",
+                        category_orders={"Serie": ["Histórico 2017", "Escenario demográfico 2026"]},
+                    )
+                    fig_a.update_yaxes(autorange="reversed", title=None)
+                    fig_a.update_layout(height=500, legend_title=None)
+                    st.plotly_chart(fig_a, width="stretch")
+                else:
+                    st.info("No hay registros de personas afectadas.")
+
+            with tab_agricultura:
+                agricola = datos.loc[
+                    datos["id_evento"].eq("NINO_COSTERO_2017")
+                    & datos["indicador"].isin(["Cultivos afectados", "Cultivos perdidos"])
+                ]
+                if not agricola.empty:
+                    fig_ag = px.bar(
+                        agricola, x="valor", y="Departamento", color="indicador",
+                        barmode="group", orientation="h",
+                        labels={"valor": "Hectáreas", "Departamento": "Departamento", "indicador": "Indicador"},
+                        title="Daños agrícolas registrados en 2017",
+                        category_orders={"indicador": ["Cultivos afectados", "Cultivos perdidos"]},
+                    )
+                    fig_ag.update_yaxes(autorange="reversed", title=None)
+                    fig_ag.update_layout(height=500, legend_title=None)
+                    st.plotly_chart(fig_ag, width="stretch")
+                else:
+                    st.info("No hay registros agrícolas históricos.")
+
+            st.subheader("Resumen de indicadores")
+            tabla = datos.groupby(
+                ["id_evento", "indicador", "unidad"], as_index=False
+            )["valor"].sum()
+            st.dataframe(tabla, hide_index=True, width="stretch")
+
+            st.subheader("Registros y fuentes")
+            st.dataframe(
+                datos.drop(columns=["Serie"]),
+                column_config={"fuente": st.column_config.LinkColumn()},
+                hide_index=True,
+                width="stretch"
+            ) 
 elif seccion == "Efectividad":
     st.header("Cumplimiento de metas físicas")
     st.write("Compara el resultado verificado con la meta programada para el mismo indicador, departamento y periodo.")
