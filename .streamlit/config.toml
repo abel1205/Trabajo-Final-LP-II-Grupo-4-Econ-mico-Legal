@@ -1,10 +1,19 @@
+# Paleta: tinta #16243A · petróleo #0F6B6B · pizarra #5B6777 · niebla #F5F7F8 · arcilla #B5533C
 [theme]
 base = "light"
-primaryColor = "#087c72"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#eff5f6"
-textColor = "#163047"
-font = "sans serif"
+primaryColor = "#0F6B6B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F7F8"
+textColor = "#16243A"
+linkColor = "#0F6B6B"
+borderColor = "#DDE3E8"
+showWidgetBorder = true
+baseRadius = "6px"
 
-[browser]
-gatherUsageStats = false
+[theme.sidebar]
+backgroundColor = "#16243A"
+secondaryBackgroundColor = "#22324B"
+textColor = "#F5F7F8"
+borderColor = "#3A4A64"
+primaryColor = "#5FB3AE"
+linkColor = "#8FD0CC"
