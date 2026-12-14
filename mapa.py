@@ -16,10 +16,12 @@ from fuentes import DEPARTAMENTOS
 
 TODOS = "Todos"
 REPO = "https://raw.githubusercontent.com/juaneladio/peru-geojson/master/"
-AVANCE = ["#e85566", "#f28c50", "#f5bd45", "#b5bd6a", "#3fbfad"]
-MONTO = ["#d9ecea", "#7fbdb5", "#087c72", "#10324a"]
-LLUVIA = ["#d6ecf5", "#73b7d6", "#187c94", "#123b6b"]
-ALERTA = ["#fdecc8", "#f5bd45", "#e85566", "#8c1f3a"]
+TINTA, PETROLEO, PIZARRA, ARCILLA = "#16243A", "#0F6B6B", "#9AA7B5", "#B5533C"
+SIN_DATO = "#E6EAEE"
+AVANCE = [ARCILLA, "#E3C9A8", PETROLEO]  # poco avance -> mucho avance
+MONTO = ["#D5E7E6", PETROLEO, TINTA]
+LLUVIA = ["#DCE8F2", "#3D6F99", TINTA]
+ALERTA = ["#F2DDD6", ARCILLA, "#6B2A1C"]
 
 
 def normalizar(texto):
@@ -93,9 +95,9 @@ def _dibujar(geo, valores, etiqueta, formato, clave, al_elegir, elegido, colores
 
     figura = go.Figure(go.Choropleth(
         locations=zonas, z=[0] * len(zonas), showscale=False,
-        colorscale=[[0, "#dfe4ea"], [1, "#dfe4ea"]], **comunes))
+        colorscale=[[0, SIN_DATO], [1, SIN_DATO]], **comunes))
     if color.notna().any():
-        barra = dict(thickness=10, len=0.6)
+        barra = dict(thickness=8, len=0.55, outlinewidth=0)
         minimo, maximo = float(color.min()), float(color.max())
         if minimo == maximo:
             minimo, maximo = minimo - 1, maximo
@@ -109,10 +111,11 @@ def _dibujar(geo, valores, etiqueta, formato, clave, al_elegir, elegido, colores
         figura.add_trace(go.Choropleth(
             geojson=geo, locations=[elegido], z=[0], showscale=False,
             colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]],
-            marker_line_color="#122b46", marker_line_width=3, hoverinfo="skip"))
+            marker_line_color=TINTA, marker_line_width=3, hoverinfo="skip"))
     figura.update_geos(fitbounds="locations", visible=False, projection_type="mercator")
     figura.update_layout(height=500, margin=dict(l=0, r=0, t=0, b=0), dragmode=False,
-                         clickmode="event+select")
+                         clickmode="event+select", paper_bgcolor="rgba(0,0,0,0)",
+                         geo_bgcolor="rgba(0,0,0,0)")
 
     def al_hacer_clic():
         puntos = st.session_state[clave].selection.points

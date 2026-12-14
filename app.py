@@ -11,7 +11,7 @@ from fuentes import (
     cargar_danos, cargar_mef, cargar_metas, pronostico, reportes_indeci, resumir,
 )
 from mapa import (
-    ALERTA, LLUVIA, MONTO, centros_provinciales, columna_provincia, mapa_provincias,
+    ALERTA, ARCILLA, AVANCE, LLUVIA, MONTO, PETROLEO, PIZARRA, TINTA, centros_provinciales, columna_provincia, mapa_provincias,
     normalizar, panel_mapa,
 )
 
@@ -19,7 +19,17 @@ st.set_page_config(page_title="Fenómeno del Niño | Perú", page_icon="🌦️"
 
 BASE = Path(__file__).resolve().parent
 DATOS = BASE / "datos"
-ESCALA = {"Marco": "#8193ac", "Devengado": "#087c72"}
+ESCALA = {"Marco": PIZARRA, "Devengado": PETROLEO}
+
+# Ajustes que el archivo .streamlit/config.toml no cubre.
+st.markdown("""<style>
+.block-container {max-width: 1200px; padding-top: 3rem;}
+h1, h2, h3 {letter-spacing: -0.015em;}
+.block-container h2 {border-bottom: 1px solid #DDE3E8; padding-bottom: .6rem; margin-bottom: .8rem;}
+[data-testid="stMetric"] {background: #F5F7F8; border-radius: 6px; padding: .9rem 1.1rem;
+                          border-left: 3px solid #0F6B6B;}
+[data-testid="stMetricValue"] {font-size: 1.7rem; font-variant-numeric: tabular-nums;}
+</style>""", unsafe_allow_html=True)
 
 
 def csv_descarga(tabla):
@@ -51,10 +61,21 @@ proyecto = BASE / "dashboard-fen.zip"
 if proyecto.exists():
     st.sidebar.download_button("Descargar proyecto para VS Code", proyecto.read_bytes(), proyecto.name, "application/zip")
 
-seccion = st.radio(
-    "Vista", ["Gestionar · Gasto", "Explorar · Datos MEF", "Anticipar · Lluvias", "Cuantificar · Daños", "Efectividad", "Metodología"],
-    horizontal=True, label_visibility="collapsed", key="seccion",
+VISTAS = ["Gestionar · Gasto", "Explorar · Datos MEF", "Anticipar · Lluvias",
+          "Cuantificar · Daños", "Efectividad", "Metodología"]
+st.session_state.setdefault("seccion", VISTAS[0])
+
+
+def mantener_vista():
+    """Evita que la barra quede sin selección al pulsar la vista ya activa."""
+    if st.session_state["seccion"] is None:
+        st.session_state["seccion"] = st.session_state["ultima_vista"]
+
+
+seccion = st.segmented_control(
+    "Vista", VISTAS, key="seccion", on_change=mantener_vista, label_visibility="collapsed",
 )
+st.session_state["ultima_vista"] = seccion
 
 if seccion == "Gestionar · Gasto":
     st.header("Ejecución presupuestaria")
@@ -198,7 +219,7 @@ if seccion == "Gestionar · Gasto":
     es_monto = indicador != "Avance (%)"
     por_dep = resumir(datos, "Departamento de la meta").set_index("Departamento de la meta")
     detalle = panel_mapa(DATOS, por_dep[indicador], etiqueta_mapa, soles if es_monto else porcentaje,
-                         "gasto", colores=MONTO if es_monto else ["#e85566", "#f5bd45", "#3fbfad"],
+                         "gasto", colores=MONTO if es_monto else AVANCE,
                          log=es_monto)
 
     if region != "Todos":
@@ -210,7 +231,7 @@ if seccion == "Gestionar · Gasto":
             ranking = por_dep[indicador].dropna().nlargest(10).rename_axis("Departamento").reset_index(name=etiqueta_mapa)
             st.markdown(f"**Diez primeros en {etiqueta_mapa.lower()}**")
             figura = px.bar(ranking, x=etiqueta_mapa, y="Departamento", orientation="h",
-                            color_discrete_sequence=["#087c72"])
+                            color_discrete_sequence=[PETROLEO])
             figura.update_yaxes(autorange="reversed", title=None)
             figura.update_layout(height=500, margin=dict(l=0, r=0, t=0, b=0))
             st.plotly_chart(figura, width="stretch")
@@ -490,7 +511,7 @@ elif seccion == "Anticipar · Lluvias":
             lugar = PUNTOS[region][0]
         if tabla is not None:
             st.subheader(f"Siete días en {lugar}")
-            figura = px.bar(tabla, x="Fecha", y="Lluvia prevista (mm)", color_discrete_sequence=["#187c94"])
+            figura = px.bar(tabla, x="Fecha", y="Lluvia prevista (mm)", color_discrete_sequence=[PETROLEO])
             st.plotly_chart(figura, width="stretch")
             st.dataframe(tabla, hide_index=True, width="stretch")
     st.caption("Cada valor corresponde a un punto (la capital o el centro de la provincia), no al promedio "
@@ -523,7 +544,7 @@ elif seccion == "Cuantificar · Daños":
                     st.info("No se encontraron enlaces para esta selección en la página consultada.")
                 else:
                     tipos = tabla.groupby("Tipo").size().reset_index(name="Reportes")
-                    st.plotly_chart(px.bar(tipos, x="Tipo", y="Reportes", color_discrete_sequence=["#e85566"]),
+                    st.plotly_chart(px.bar(tipos, x="Tipo", y="Reportes", color_discrete_sequence=[ARCILLA]),
                                     width="stretch")
             if sin_ubicar:
                 st.caption(f"{sin_ubicar} reporte(s) sin departamento identificado no aparecen en el mapa.")
