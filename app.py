@@ -62,7 +62,7 @@ if proyecto.exists():
     st.sidebar.download_button("Descargar proyecto para VS Code", proyecto.read_bytes(), proyecto.name, "application/zip")
 
 VISTAS = ["Gestionar · Gasto", "Explorar · Datos MEF", "Anticipar · Lluvias",
-          "Cuantificar · Daños", "Efectividad", "Metodología"]
+          "Cuantificar · Daños", "Metodología"]
 st.session_state.setdefault("seccion", VISTAS[0])
 
 
@@ -145,6 +145,11 @@ if seccion == "Gestionar · Gasto":
             "devengado_S/"
         ]
 
+        historico = historico.dropna(
+            subset=columnas_montos,
+            how="all"
+        )
+
         tabla = historico.copy()
 
         for columna in columnas_montos:
@@ -200,7 +205,7 @@ if seccion == "Gestionar · Gasto":
         )
 
     filtro_ano, filtro_funcion, filtro_nivel = st.columns([1, 2, 2])
-    ano = filtro_ano.selectbox("Año fiscal", [2026, 2025])
+    ano = filtro_ano.selectbox("Año fiscal", [2026])
     datos = presupuesto(ano)
     if datos.empty:
         st.info(f"El archivo de {ano} contiene encabezados y ninguna fila. La ejecución de ese año queda sin dato.")
@@ -279,7 +284,7 @@ if seccion == "Gestionar · Gasto":
     conversion.metric(
         "Devengado sobre comprometido",
         porcentaje(total["Devengado sobre comprometido (%)"]),
-        help="Devengado total ÷ compromiso anual total × 100. Mide el avance de los compromisos hacia el devengado. El cumplimiento de metas físicas se consulta en Efectividad.",
+        help="Devengado total ÷ compromiso anual total × 100. Mide el avance de los compromisos hacia el devengado."
     )
     st.caption(f"{len(datos):,} registros del archivo fiscal {ano}. M = millones de soles.")
 
@@ -555,14 +560,20 @@ elif seccion == "Cuantificar · Daños":
                            "plantilla_danos.csv", "text/csv")
         archivo = st.file_uploader("CSV de daños verificados", type=["csv"], key="archivo_danos")
         
-        if archivo is None:
-            st.caption("Ejemplo inicial: evaluación preliminar del huaico de Manitea, Cusco. Cobertura de un solo evento.")
-            archivo = DATOS / "danos_manitea.csv"
-        else:
-            archivo.seek(0)
-
         try:
-            datos = cargar_danos(archivo)
+            if archivo is None:
+                st.caption(
+                    "Datos históricos de 2017, escenario demográfico "
+                    "de 2026 y daños reportados en Manitea, Cusco."
+                )
+
+                datos = pd.concat([
+                    cargar_danos(BASE / "NINO2017_ESCENARIO2026.csv"),
+                    cargar_danos(DATOS / "danos_manitea.csv")
+                ], ignore_index=True)
+            else:
+                archivo.seek(0)
+                datos = cargar_danos(archivo)
         except (ValueError, KeyError) as error:
             st.error(str(error))
             st.stop()
@@ -573,7 +584,7 @@ elif seccion == "Cuantificar · Daños":
         # Mapa de daños de la versión main
         datos["Año"] = datos["fecha"].dt.year
         ano_danos = st.selectbox(
-            "Año del registro de daños",
+            "Año del registro o escenario",
             sorted(datos["Año"].unique(), reverse=True)
         )
         datos_mapa = datos.loc[datos["Año"].eq(ano_danos)]
@@ -624,62 +635,55 @@ elif seccion == "Cuantificar · Daños":
                 "y la ajusta por la población proyectada por INEI. Es una referencia ilustrativa, "
                 "no una predicción oficial de daños. La agricultura se presenta solo como dato histórico 2017."
             )
-
-            tab_damnificados, tab_afectados, tab_agricultura = st.tabs(
-                ["Damnificados", "Afectados", "Agricultura 2017"]
-            )
-
-            with tab_damnificados:
-                grafico_d = datos.loc[datos["indicador"].eq("Damnificados")]
-                if not grafico_d.empty:
-                    fig_d = px.bar(
-                        grafico_d, x="valor", y="Departamento", color="Serie",
-                        barmode="group", orientation="h",
-                        labels={"valor": "Personas", "Departamento": "Departamento", "Serie": "Escenario"},
-                        title="Damnificados: histórico 2017 vs escenario demográfico 2026",
-                        category_orders={"Serie": ["Histórico 2017", "Escenario demográfico 2026"]},
-                    )
-                    fig_d.update_yaxes(autorange="reversed", title=None)
-                    fig_d.update_layout(height=500, legend_title=None)
-                    st.plotly_chart(fig_d, width="stretch")
-                else:
-                    st.info("No hay registros de damnificados.")
-
-            with tab_afectados:
-                grafico_a = datos.loc[datos["indicador"].eq("Afectados")]
-                if not grafico_a.empty:
-                    fig_a = px.bar(
-                        grafico_a, x="valor", y="Departamento", color="Serie",
-                        barmode="group", orientation="h",
-                        labels={"valor": "Personas", "Departamento": "Departamento", "Serie": "Escenario"},
-                        title="Personas afectadas: histórico 2017 vs escenario demográfico 2026",
-                        category_orders={"Serie": ["Histórico 2017", "Escenario demográfico 2026"]},
-                    )
-                    fig_a.update_yaxes(autorange="reversed", title=None)
-                    fig_a.update_layout(height=500, legend_title=None)
-                    st.plotly_chart(fig_a, width="stretch")
-                else:
-                    st.info("No hay registros de personas afectadas.")
-
-            with tab_agricultura:
-                agricola = datos.loc[
+            graficos = {
+                "Damnificados": datos.loc[
+                    datos["indicador"].eq("Damnificados")
+                ],
+                "Afectados": datos.loc[
+                    datos["indicador"].eq("Afectados")
+                ],
+                "Agricultura 2017": datos.loc[
                     datos["id_evento"].eq("NINO_COSTERO_2017")
-                    & datos["indicador"].isin(["Cultivos afectados", "Cultivos perdidos"])
+                    & datos["indicador"].isin([
+                        "Cultivos afectados", "Cultivos perdidos"
+                    ])
                 ]
-                if not agricola.empty:
-                    fig_ag = px.bar(
-                        agricola, x="valor", y="Departamento", color="indicador",
-                        barmode="group", orientation="h",
-                        labels={"valor": "Hectáreas", "Departamento": "Departamento", "indicador": "Indicador"},
-                        title="Daños agrícolas registrados en 2017",
-                        category_orders={"indicador": ["Cultivos afectados", "Cultivos perdidos"]},
-                    )
-                    fig_ag.update_yaxes(autorange="reversed", title=None)
-                    fig_ag.update_layout(height=500, legend_title=None)
-                    st.plotly_chart(fig_ag, width="stretch")
-                else:
-                    st.info("No hay registros agrícolas históricos.")
+            }
 
+            disponibles = {
+                nombre: tabla
+                for nombre, tabla in graficos.items()
+                if not tabla.empty
+            }
+
+            if disponibles:
+                pestañas = st.tabs(list(disponibles.keys()))
+
+                for pestaña, (nombre, tabla) in zip(
+                    pestañas, disponibles.items()
+                ):
+                    with pestaña:
+                        agricultura = nombre == "Agricultura 2017"
+
+                        figura = px.bar(
+                            tabla,
+                            x="valor",
+                            y="Departamento",
+                            color="indicador" if agricultura else "Serie",
+                            barmode="group",
+                            orientation="h",
+                            title=nombre,
+                            labels={
+                                "valor": "Hectáreas" if agricultura else "Personas"
+                            }
+                        )
+
+                        figura.update_yaxes(autorange="reversed")
+                        figura.update_layout(
+                            height=500,
+                            legend_title=None
+                        )
+                        st.plotly_chart(figura, width="stretch")
             st.subheader("Resumen de indicadores")
             tabla = datos.groupby(
                 ["id_evento", "indicador", "unidad"], as_index=False
@@ -692,53 +696,7 @@ elif seccion == "Cuantificar · Daños":
                 column_config={"fuente": st.column_config.LinkColumn()},
                 hide_index=True,
                 width="stretch"
-            ) 
-elif seccion == "Efectividad":
-    st.header("Cumplimiento de metas físicas")
-    st.write("Compara el resultado verificado con la meta programada para el mismo indicador, departamento y periodo.")
-    st.caption("Usa indicadores en los que un valor mayor representa mayor cumplimiento, como kilómetros rehabilitados, viviendas atendidas o hectáreas recuperadas.")
-    st.download_button(
-        "Descargar plantilla de metas físicas", (DATOS / "plantilla_metas.csv").read_bytes(),
-        "plantilla_metas.csv", "text/csv",
-    )
-    archivo = st.file_uploader("CSV de metas y resultados verificados", type=["csv"])
-    if archivo is None:
-        panel_mapa(DATOS, pd.Series(dtype=float), "Cumplimiento de metas", porcentaje, "metas")
-        st.info("Sin datos de efectividad física. Los CSV del MEF aportan montos y la muestra de INDECI aporta cifras de daños. Para calcular la métrica se requieren metas programadas y resultados verificados.")
-        st.stop()
-    archivo.seek(0)
-    try:
-        metas = cargar_metas(archivo)
-    except ValueError as error:
-        st.error(str(error))
-        st.stop()
-    ano = st.selectbox("Año de evaluación", sorted(metas["ano"].unique(), reverse=True))
-    metas = metas.loc[metas["ano"].eq(ano)]
-    funcion = st.selectbox("Función de la intervención", ["Todas", *sorted(metas["funcion"].unique())])
-    if funcion != "Todas":
-        metas = metas.loc[metas["funcion"].eq(funcion)]
-    opciones = list(metas.groupby(["indicador", "unidad"]).groups)
-    indicador, unidad = st.selectbox("Indicador y unidad", opciones, format_func=lambda opcion: f"{opcion[0]} ({opcion[1]})")
-    metas = metas.loc[metas["indicador"].eq(indicador) & metas["unidad"].eq(unidad)]
-    sumas = metas.groupby("Departamento")[["meta_programada", "resultado_verificado"]].sum()
-    detalle = panel_mapa(DATOS, 100 * sumas["resultado_verificado"] / sumas["meta_programada"],
-                         "Cumplimiento de metas", porcentaje, "metas")
-    if region != "Todos":
-        metas = metas.loc[metas["Departamento"].eq(region)]
-    if metas.empty:
-        with detalle:
-            st.info("El archivo no contiene metas físicas para esta selección.")
-        st.stop()
-    programado = metas["meta_programada"].sum()
-    logrado = metas["resultado_verificado"].sum()
-    meta, resultado, cumplimiento = detalle.columns(3)
-    meta.metric(f"Meta programada ({unidad})", f"{programado:g}")
-    resultado.metric(f"Resultado verificado ({unidad})", f"{logrado:g}")
-    cumplimiento.metric("Cumplimiento de metas", porcentaje(100 * logrado / programado))
-    st.caption("El total divide la suma de resultados entre la suma de metas. El 100 % indica cumplimiento de la meta y los valores superiores indican que se superó.")
-    st.dataframe(metas, column_config={"fuente": st.column_config.LinkColumn()}, hide_index=True, width="stretch")
-    st.download_button("Descargar cumplimiento", csv_descarga(metas), "cumplimiento-metas.csv", "text/csv")
-
+            )
 else:
     st.header("Cómo interpretar el tablero")
     try:
@@ -762,8 +720,6 @@ else:
 **Gestionar.** El marco y el devengado permiten comparar la ejecución presupuestaria de las funciones y departamentos seleccionados.
 El avance se calcula como devengado agregado dividido por marco agregado, cuando este es positivo. El saldo se calcula como marco menos devengado.
 Los montos negativos del marco se conservan. El devengado sobre comprometido mide la proporción de obligaciones reconocidas respecto al compromiso anual agregado.
-
-**Efectividad.** El cumplimiento físico se calcula con metas y resultados de la misma unidad y periodo. Como indicador de gestión, describe la entrega respecto de lo programado. Para evaluar una reducción de daños atribuible a una intervención se necesitan datos adicionales y un diseño de evaluación.
 
 El gasto se agrupa por el código UBIGEO de la meta. El nombre original de la meta y el de la ejecutora siguen disponibles en el detalle.
 La fecha de publicación registrada corresponde al dispositivo legal. El archivo de gasto carece de fecha de corte documentada.
