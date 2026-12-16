@@ -44,45 +44,9 @@ def cargar_geo(carpeta, nivel):
     geo = json.loads(ruta.read_text(encoding="utf-8"))
     for zona in geo["features"]:
         p = zona["properties"]
-        zona["id"] = normalizar(p["NOMBPROV"] if nivel == "provincial" else p["NOMBDEP"])
-        p["departamento"] = normalizar(p["FIRST_NOMB"] if nivel == "provincial" else p["NOMBDEP"])
+        zona["id"] = normalizar(p["NOMBDEP"])
+        p["departamento"] = normalizar(p["NOMBDEP"])  
     return geo
-
-
-def geo_provincias(carpeta, departamento):
-    geo = cargar_geo(carpeta, "provincial")
-    clave = normalizar(departamento)
-    return {"type": "FeatureCollection",
-            "features": [z for z in geo["features"] if z["properties"]["departamento"] == clave]}
-
-
-def centros_provinciales(carpeta, departamento):
-    """Punto central aproximado de cada provincia: {nombre: (latitud, longitud)}."""
-    centros = {}
-    for zona in geo_provincias(carpeta, departamento)["features"]:
-        g = zona["geometry"]
-        poligonos = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
-        anillo = np.array(max((p[0] for p in poligonos), key=len))
-        x, y = anillo[:, 0], anillo[:, 1]
-        cruz = x[:-1] * y[1:] - x[1:] * y[:-1]
-        area = cruz.sum() / 2
-        if area:
-            lon = ((x[:-1] + x[1:]) * cruz).sum() / (6 * area)
-            lat = ((y[:-1] + y[1:]) * cruz).sum() / (6 * area)
-        else:
-            lon, lat = x.mean(), y.mean()
-        centros[zona["id"]] = (float(lat), float(lon))
-    return centros
-
-
-def columna_provincia(datos):
-    """Columna de provincia: primero la de la meta, luego la de la ejecutora."""
-    candidatas = [c for c in datos.columns
-                  if "PROVINCIA" in normalizar(c) and "NOMBRE" in normalizar(c)]
-    candidatas.sort(key=lambda c: "META" not in normalizar(c))
-    return candidatas[0] if candidatas else None
-
-
 def _dibujar(geo, valores, etiqueta, formato, clave, al_elegir, elegido, colores, log):
     zonas = [z["id"] for z in geo["features"]]
     valores = pd.to_numeric(valores.reindex(zonas), errors="coerce")
@@ -158,23 +122,3 @@ def panel_mapa(carpeta, valores, etiqueta, formato, clave, colores=AVANCE, log=F
         except (requests.RequestException, OSError, ValueError) as error:
             st.warning(f"No se pudo cargar el mapa: {error}. Usa el selector lateral.")
     return derecha
-
-
-def mapa_provincias(carpeta, departamento, valores, etiqueta, formato, clave,
-                    colores=AVANCE, log=False):
-    """Mapa de provincias. Devuelve la provincia elegida (en mayúsculas) o None.
-
-    'valores' es una serie cuyo índice son nombres de provincia normalizados.
-    """
-    geo = geo_provincias(carpeta, departamento)
-    selector = f"prov_{clave}_{departamento}"
-    provincia = st.selectbox(
-        f"Provincia de {departamento}", sorted(z["id"] for z in geo["features"]), index=None,
-        format_func=str.title, placeholder="Haz clic en el mapa o elige", key=selector)
-
-    def elegir(zona):
-        st.session_state[selector] = zona
-
-    _dibujar(geo, valores, etiqueta, formato, f"mapa_{selector}_{provincia}", elegir,
-             provincia, colores, log)
-    return provincia

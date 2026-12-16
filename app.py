@@ -11,7 +11,7 @@ from fuentes import (
     cargar_danos, cargar_mef, cargar_metas, pronostico, reportes_indeci, resumir,
 )
 from mapa import (
-    ALERTA, ARCILLA, AVANCE, LLUVIA, MONTO, PETROLEO, PIZARRA, TINTA, centros_provinciales, columna_provincia, mapa_provincias,
+    ALERTA, ARCILLA, AVANCE, LLUVIA, MONTO, PETROLEO, PIZARRA, TINTA,
     normalizar, panel_mapa,
 )
 
@@ -240,7 +240,7 @@ if seccion == "Gestionar · Gasto":
             figura.update_yaxes(autorange="reversed", title=None)
             figura.update_layout(height=500, margin=dict(l=0, r=0, t=0, b=0))
             st.plotly_chart(figura, width="stretch")
-        elif columna_provincia(datos) is None:
+        else:
             st.markdown(f"**Marco y devengado por función en {region}**")
             por_funcion = resumir(datos, "FUNCION_NOMBRE").nlargest(8, "Marco")
             figura = px.bar(por_funcion, y="FUNCION_NOMBRE", x=["Marco", "Devengado"], barmode="group",
@@ -249,18 +249,6 @@ if seccion == "Gestionar · Gasto":
             figura.update_layout(height=450, margin=dict(l=0, r=0, t=0, b=0),
                                  legend=dict(orientation="h", title=None))
             st.plotly_chart(figura, width="stretch")
-            st.caption("El conjunto temático FEN no registra provincia, por eso el gasto llega hasta departamento.")
-        else:
-            columna = columna_provincia(datos)
-            claves = datos[columna].fillna("").map(normalizar)
-            por_prov = resumir(datos.assign(_prov=claves), "_prov").set_index("_prov")
-            provincia = mapa_provincias(DATOS, region, por_prov[indicador], etiqueta_mapa,
-                                        soles if es_monto else porcentaje, "gasto",
-                                        colores=MONTO, log=es_monto)
-            st.caption(f"Provincia según la columna {columna}.")
-            if provincia:
-                datos = datos.loc[claves.eq(provincia)]
-
     if datos.empty:
         st.info("La selección no tiene registros.")
         st.stop()
@@ -398,27 +386,6 @@ elif seccion == "Explorar · Datos MEF":
         detalle = panel_mapa(DATOS, valores, monto, formato, clave, colores=MONTO, log=True)
 
         filtrada = tabla if region == "Todos" else tabla.loc[departamento.eq(region)]
-        columna = columna_provincia(filtrada)
-        with detalle:
-            if region == "Todos":
-                st.info("Elige un departamento en el mapa para ver sus registros y provincias.")
-            elif columna is None:
-                st.info("Este archivo no tiene una columna de provincia.")
-            else:
-                claves = filtrada[columna].fillna("").map(normalizar)
-                # La provincia de la ejecutora solo vale si ella está en el mismo departamento.
-                if "EJECUTORA" in columna and "DEPARTAMENTO_EJECUTORA_NOMBRE" in filtrada:
-                    mismo = filtrada["DEPARTAMENTO_EJECUTORA_NOMBRE"].fillna("").map(normalizar).eq(normalizar(region))
-                    claves = claves.where(mismo, "")
-                por_prov = (filtrada.groupby(claves)[monto].sum() if montos
-                            else filtrada.groupby(claves).size())
-                provincia = mapa_provincias(DATOS, region, por_prov, monto, formato, clave,
-                                            colores=MONTO, log=True)
-                if "EJECUTORA" in columna:
-                    st.caption("La provincia es la de la unidad ejecutora, no necesariamente la de la obra.")
-                if provincia:
-                    filtrada = filtrada.loc[claves.eq(provincia)]
-
         st.warning("El mapa suma solo las filas extraídas en este archivo. Si limitaste la cantidad "
                    "o usaste una búsqueda, no representa el total del departamento.")
         st.caption(f"{len(filtrada):,} de {len(tabla):,} filas · {ruta.name}")
@@ -497,30 +464,23 @@ elif seccion == "Anticipar · Lluvias":
     detalle = panel_mapa(DATOS, acumulado(capitales), "Lluvia de 7 días en la capital", mm,
                          "lluvia", colores=LLUVIA)
     with detalle:
-        if region == "Todos":
-            st.info("Elige un departamento para ver la lluvia prevista en sus provincias.")
-        else:
-            centros = centros_provinciales(DATOS, region)
-            provincias = consultar(centros) if activo else {}
-            provincia = mapa_provincias(DATOS, region, acumulado(provincias), "Lluvia de 7 días", mm,
-                                        "lluvia", colores=LLUVIA)
-
-    if not activo:
-        st.info("Pulsa «Consultar pronóstico» para colorear los mapas.")
-    elif region != "Todos":
-        if provincia:
-            tabla = provincias.get(provincia)
-            lugar = f"centro de la provincia de {provincia.title()}"
+        if not activo:
+            st.info("Pulsa «Consultar pronóstico».")
+        elif region == "Todos":
+            st.info("Selecciona un departamento para consultar su pronóstico.")
         else:
             tabla = capitales.get(region)
             lugar = PUNTOS[region][0]
-        if tabla is not None:
-            st.subheader(f"Siete días en {lugar}")
-            figura = px.bar(tabla, x="Fecha", y="Lluvia prevista (mm)", color_discrete_sequence=[PETROLEO])
-            st.plotly_chart(figura, width="stretch")
-            st.dataframe(tabla, hide_index=True, width="stretch")
-    st.caption("Cada valor corresponde a un punto (la capital o el centro de la provincia), no al promedio "
-               "de su territorio. La atribución al Fenómeno del Niño requiere análisis adicional.")
+
+            if tabla is not None:
+                st.subheader(f"Siete días en {lugar}")
+                figura = px.bar(tabla, x="Fecha", y="Lluvia prevista (mm)", color_discrete_sequence=[PETROLEO])
+                st.plotly_chart(figura, width="stretch")
+                st.dataframe(tabla, hide_index=True, width="stretch")
+            else:
+                st.info("Pronóstico no disponible.")
+
+    st.caption("El pronóstico corresponde a la capital departamental, no al promedio de su territorio. La atribución al Fenómeno del Niño requiere análisis adicional.")
 
 elif seccion == "Cuantificar · Daños":
     st.header("Emergencias e impactos reportados")
@@ -709,8 +669,7 @@ else:
         st.markdown(
             "**El mapa como filtro.** El departamento elegido se aplica a todas las vistas. "
             "El gris indica que no hay dato, no que el valor sea cero.\n\n"
-            "**Nivel de detalle.** Las lluvias llegan a provincia. El gasto temático, los daños y las "
-            "metas llegan a departamento. La exploración del MEF muestra provincias si el archivo las trae."
+            "**Nivel de detalle.** La visualización se realiza a nivel departamental. Los pronósticos meteorológicos corresponden a las capitales departamentales."
         )
     st.markdown("""
 **Anticipar.** Un pronóstico diario orienta el seguimiento de lluvias y se complementa con avisos oficiales.
